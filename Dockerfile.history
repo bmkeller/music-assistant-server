@@ -1,0 +1,11 @@
+# Keep dependencies and binaries identical to the deployed upstream release.
+FROM ghcr.io/music-assistant/server:2.10.9@sha256:4ac0d5844363fbbefd6a61251df09d96cd546e05e01b8c1cc1a28803f0935e07
+ARG FORK_REVISION=unknown
+LABEL org.opencontainers.image.source="https://github.com/bmkeller/music-assistant-server" \
+      org.opencontainers.image.revision=$FORK_REVISION \
+      io.square-hub.upstream-version="2.10.9"
+COPY music_assistant/controllers/music/history.py music_assistant/controllers/music/controller.py /app/venv/lib/python3.14/site-packages/music_assistant/controllers/music/
+COPY music_assistant/models/music_provider.py /app/venv/lib/python3.14/site-packages/music_assistant/models/
+COPY music_assistant/providers/spotify/history.py music_assistant/providers/spotify/provider.py /app/venv/lib/python3.14/site-packages/music_assistant/providers/spotify/
+COPY music_assistant/providers/apple_music/history.py music_assistant/providers/apple_music/provider.py /app/venv/lib/python3.14/site-packages/music_assistant/providers/apple_music/
+RUN /app/venv/bin/python -m compileall -q /app/venv/lib/python3.14/site-packages/music_assistant/controllers/music/history.py /app/venv/lib/python3.14/site-packages/music_assistant/providers/spotify/history.py /app/venv/lib/python3.14/site-packages/music_assistant/providers/apple_music/history.py
