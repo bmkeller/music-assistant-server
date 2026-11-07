@@ -121,6 +121,7 @@ from .constants import (
     SOLOIST_DEVICE_NAME,
 )
 from .helpers import get_spotify_token
+from .history import get_history
 from .parsers import (
     parse_album,
     parse_artist,
@@ -166,6 +167,21 @@ class SpotifyProvider(MusicProvider):
     # monotonic time until which the fallback to the global session is not logged again
     _dev_fallback_logged_until: float = 0.0
     backend: SpotifyPlaybackBackend
+
+    @property
+    def history_feeds(self) -> tuple[str, ...]:
+        """Return supported account history feeds."""
+        return ("tracks",)
+
+    @use_cache(60, allow_bypass=False)
+    async def get_history(
+        self,
+        feed: str,
+        limit: int,
+        cursor: str | None,
+    ) -> dict[str, Any]:
+        """Return a cached page of provider account history."""
+        return await get_history(self, limit, cursor)
 
     async def get_config_entries(self) -> tuple[ConfigEntry, ...]:
         """

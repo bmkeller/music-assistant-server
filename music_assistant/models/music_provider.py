@@ -431,6 +431,20 @@ class MusicProvider(MediaCatalogMixin, RecommendationsMixin, AudioStreamMixin, P
         # the waits in line, each woken once a source takes a slot and is listed as its holder
         self._stream_slot_watches: set[asyncio.Future[None]] = set()
 
+    @property
+    def history_feeds(self) -> tuple[str, ...]:
+        """Return supported account history feeds, separate from MA's playlog."""
+        return ()
+
+    async def get_history(
+        self,
+        feed: str,
+        limit: int,
+        cursor: str | None,
+    ) -> dict[str, Any]:
+        """Return a page of account history using the provider's own authentication."""
+        raise UnsupportedFeaturedException("Account history is not supported")
+
     def delivers_normalized_audio(self, streamdetails: StreamDetails) -> bool:
         """
         Return whether this provider hands over audio it has already normalized.

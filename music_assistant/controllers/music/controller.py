@@ -121,6 +121,7 @@ from music_assistant.controllers.music.helpers import (
     sibling_instance_mappings,
     sort_search_result,
 )
+from music_assistant.controllers.music.history import ProviderHistoryMixin
 from music_assistant.controllers.music.listing import apply_listing, resolve_listing_sort
 from music_assistant.controllers.music.listing_cache import (
     Listing,
@@ -419,7 +420,7 @@ WHERE at1.track_id = :item_id_1
 """
 
 
-class MusicController(MusicDatabaseSetupMixin, CoreController):
+class MusicController(ProviderHistoryMixin, MusicDatabaseSetupMixin, CoreController):
     """Several helpers around the musicproviders."""
 
     domain: str = "music"
