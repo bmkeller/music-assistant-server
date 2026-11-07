@@ -26,6 +26,8 @@ async def get_history(
         if not raw or not raw.get("id") or raw.get("is_local"):
             continue
         track = parse_track(raw, provider)
+        item = track.to_dict()
+        item.get("metadata", {}).pop("preview", None)
         context = None
         raw_context = event.get("context") or {}
         parts = (raw_context.get("uri") or "").split(":")
@@ -48,7 +50,7 @@ async def get_history(
             }
         entries.append(
             {
-                "item": track.to_dict(),
+                "item": item,
                 "played_at": event.get("played_at"),
                 "context": context,
             }

@@ -72,8 +72,12 @@ async def test_spotify_events_keep_repeats_context_and_cursor() -> None:
         ),
     )
     with patch("music_assistant.providers.spotify.history.parse_track") as parse:
-        parse.return_value.to_dict.return_value = {"name": "Song"}
+        parse.return_value.to_dict.return_value = {
+            "name": "Song",
+            "metadata": {"preview": "https://example.com/preview.mp3"},
+        }
         page = await spotify_history(cast("SpotifyProvider", provider), 25, "200")
+    assert "preview" not in page["entries"][0]["item"]["metadata"]
     assert len(page["entries"]) == 2
     assert page["entries"][0]["context"]["uri"] == "spotify--one://playlist/mix"
     assert page["entries"][0]["played_at"] == event["played_at"]
