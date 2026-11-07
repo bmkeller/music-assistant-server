@@ -1,0 +1,6 @@
+FROM square-hub/ma-history:candidate
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+RUN uv pip install --python /app/venv/bin/python pytest pytest-asyncio pre-commit-hooks==6.0.0 pre-commit==4.6.2 ruff==0.15.22 mypy==2.3.0 codespell pytest-aiohttp pytest-cov pytest-timeout pytest-xdist syrupy psutil
+ENV UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/app/venv PATH="/app/venv/bin:$PATH"
+WORKDIR /src
+ENTRYPOINT []
