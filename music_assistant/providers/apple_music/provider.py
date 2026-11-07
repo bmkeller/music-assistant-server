@@ -23,6 +23,7 @@ from music_assistant_models.media_items import (
 )
 
 from music_assistant.constants import CONF_ENTRY_UNOFFICIAL_PROVIDER
+from music_assistant.controllers.cache import use_cache
 from music_assistant.helpers.datetime import utc
 from music_assistant.models.music_provider import MusicProvider
 from music_assistant.models.recommendation_payload import RecommendationPayloadMixin
@@ -38,6 +39,7 @@ from .constants import (
 )
 from .helpers import browse_playlists
 from .helpers.utils import is_apple_id
+from .history import get_history
 from .library import AppleMusicLibraryManager
 from .media import AppleMusicMediaManager
 from .recommendations import AppleMusicRecommendationManager
@@ -81,6 +83,21 @@ class AppleMusicProvider(RecommendationPayloadMixin, MusicProvider):
     def max_concurrent_streams(self) -> int:
         """Apple Music accounts allow a single active playback session."""
         return 1
+
+    @property
+    def history_feeds(self) -> tuple[str, ...]:
+        """Return supported account history feeds."""
+        return ("tracks", "resources")
+
+    @use_cache(60, allow_bypass=False)
+    async def get_history(
+        self,
+        feed: str,
+        limit: int,
+        cursor: str | None,
+    ) -> dict[str, Any]:
+        """Return a cached page of provider account history."""
+        return await get_history(self, feed, limit, cursor)
 
     async def get_config_entries(self) -> tuple[ConfigEntry, ...]:
         """

@@ -91,6 +91,7 @@ from music_assistant.controllers.music.database import (
     MusicDatabaseSetupMixin,
 )
 from music_assistant.controllers.music.helpers import filter_search_results, sort_search_result
+from music_assistant.controllers.music.history import ProviderHistoryMixin
 from music_assistant.controllers.music.media.albums import AlbumsController
 from music_assistant.controllers.music.media.artists import ArtistsController
 from music_assistant.controllers.music.media.audiobooks import AudiobooksController
@@ -270,7 +271,7 @@ WHERE at1.track_id = :item_id_1
 """
 
 
-class MusicController(MusicDatabaseSetupMixin, CoreController):
+class MusicController(ProviderHistoryMixin, MusicDatabaseSetupMixin, CoreController):
     """Several helpers around the musicproviders."""
 
     domain: str = "music"

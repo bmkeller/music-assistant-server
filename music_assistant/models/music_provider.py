@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import TYPE_CHECKING, Final, cast
+from typing import TYPE_CHECKING, Any, Final, cast
 
 import aiohttp
 from music_assistant_models.background_task import TaskSchedule
@@ -201,6 +201,20 @@ class MusicProvider(Provider):
             if max_concurrent_streams is not None
             else None
         )
+
+    @property
+    def history_feeds(self) -> tuple[str, ...]:
+        """Return supported account history feeds, separate from MA's playlog."""
+        return ()
+
+    async def get_history(
+        self,
+        feed: str,
+        limit: int,
+        cursor: str | None,
+    ) -> dict[str, Any]:
+        """Return a page of account history using the provider's own authentication."""
+        raise UnsupportedFeaturedException("Account history is not supported")
 
     def delivers_normalized_audio(self, streamdetails: StreamDetails) -> bool:
         """
