@@ -1,6 +1,6 @@
 # Provider account history
 
-This fork starts at upstream `2.10.9` (`912308ecfda2a01985dfcf555978815c7dda11a6`).
+This fork starts at upstream `2.11.2` (`6691ebbcabdc413fbf8d34ccc45007a7f5794fc2`).
 The `codex/provider-history` branch adds account history without changing the MA
 playlog, library database schema, playback, or provider authentication.
 
@@ -48,7 +48,7 @@ docker run --rm -v "$PWD:/src" square-hub/ma-history:test sh -c 'git config --gl
 
 `scripts/check-history.sh` runs these same checks. It does not publish an image
 or deploy anything. Tag release images explicitly (for example
-`mkel09/music-assistant:2.10.9-history.1`); do not deploy a moving `latest` tag.
+`mkel09/music-assistant:2.11.2-history.1`); do not deploy a moving `latest` tag.
 
 ## Updating from upstream
 
@@ -59,7 +59,7 @@ upstream release without changing the deployed branch:
 git remote add upstream https://github.com/music-assistant/server.git # first checkout only
 git fetch upstream --tags
 git switch -c codex/history-next-release codex/provider-history
-git rebase --onto NEW_UPSTREAM_TAG 2.10.9
+git rebase --onto NEW_UPSTREAM_TAG 2.11.2
 ```
 
 Resolve any provider/controller conflicts. Update the upstream tag and digest
