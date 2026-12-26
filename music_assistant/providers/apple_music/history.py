@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlsplit
 
-from .parsers import parse_album, parse_playlist, parse_station_as_playlist, parse_track
+from .parsers import parse_album, parse_playlist, parse_station, parse_track
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -33,7 +33,7 @@ async def get_history(
         "songs": parse_track,
         "albums": parse_album,
         "playlists": parse_playlist,
-        "stations": parse_station_as_playlist,
+        "stations": parse_station,
     }
     entries = []
     for raw in response.get("data", []):

@@ -139,3 +139,38 @@ async def test_apple_cursor_and_missing_timestamps(next_path: str, expected: str
         offset=0,
         include="artists,albums",
     )
+
+
+async def test_apple_resources_parse_dynamic_stations_and_skip_live() -> None:
+    """Dynamic Apple stations parse as radios while live stations remain skipped."""
+    provider = SimpleNamespace(
+        instance_id="apple_music--one",
+        api_client=SimpleNamespace(
+            get_data=AsyncMock(
+                return_value={
+                    "data": [
+                        {
+                            "id": "ra.1",
+                            "type": "stations",
+                            "attributes": {"name": "Discovery Station", "isLive": False},
+                        },
+                        {
+                            "id": "ra.2",
+                            "type": "stations",
+                            "attributes": {"name": "Apple Music 1", "isLive": True},
+                        },
+                    ],
+                }
+            ),
+        ),
+    )
+    with patch("music_assistant.providers.apple_music.history.parse_station") as parse:
+        parse.return_value.to_dict.return_value = {
+            "item_id": "ra.1",
+            "media_type": "radio",
+            "provider": "apple_music--one",
+        }
+        page = await apple_history(cast("AppleMusicProvider", provider), "resources", 10, None)
+    assert len(page["entries"]) == 1
+    assert page["entries"][0]["item"]["uri"] == "apple_music--one://radio/ra.1"
+    parse.assert_called_once()
